@@ -28,7 +28,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .band{padding-top:6px}.band .rl{height:0;border-top:.5px solid rgba(204,0,0,.85)}
 .sfl{position:relative;margin:8px 0 0;padding:12px 0;overflow:hidden;line-height:1}
 #sflt{position:relative;z-index:1;display:inline-block;white-space:nowrap;line-height:1;letter-spacing:.02em;text-transform:uppercase;
-  background:linear-gradient(105deg,var(--red) 0%,var(--red) 38%,#de2e2e 45%,#f26a6a 50%,#de2e2e 55%,var(--red) 62%,var(--red) 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  background:linear-gradient(105deg,var(--red) 0%,var(--red) 38%,#d41616 45%,#e04444 50%,#d41616 55%,var(--red) 62%,var(--red) 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 #sflt i{font-style:normal}
 @keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
 .sfl .ecg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
@@ -549,14 +549,14 @@ window.SFLRun = (function () {
 <script>
 /* ECG pulse behind STRENGTH FOR LIFE, looping all the time.
    Four equal heartbeats, evenly spaced along the full title, one at a time from left to right, then round again.
-   The shimmer is a repeating sheen that glides across at double the pulse's pace. */
+   The shimmer is a soft repeating sheen that glides across on its own slower loop. */
 (function () {
   var sflt = document.getElementById('sflt'); if (!sflt) return;
   var band = sflt.parentElement, NS = 'http://www.w3.org/2000/svg';
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'ecg'); svg.setAttribute('aria-hidden', 'true');
   band.appendChild(svg);
-  var BEATS = 4, DRAW = 300, HOLD = 100, FADE = 300, STEP = DRAW + HOLD + FADE, PERIOD = BEATS * STEP, LOW = 0.1;
+  var BEATS = 4, DRAW = 300, HOLD = 100, FADE = 300, STEP = DRAW + HOLD + FADE, PERIOD = BEATS * STEP, LOW = 0.1, SHEEN = 3600;   // SHEEN: ms for the sheen to cross the title once
   var paths = [0, 1, 2, 3].map(function () { var p = document.createElementNS(NS, 'path'); p.style.opacity = 0; svg.appendChild(p); return p; });
   function build() {
     var b = band.getBoundingClientRect(), t = sflt.getBoundingClientRect();
@@ -587,8 +587,8 @@ window.SFLRun = (function () {
     var W = sflt.getBoundingClientRect().width;
     if (sheen) sheen.cancel();
     sflt.style.backgroundSize = W + 'px 100%'; sflt.style.backgroundRepeat = 'repeat-x';
-    // a tile one title wide with the highlight in its middle, moving one width every half PERIOD: twice the pulse's pace
-    sheen = sflt.animate([{ backgroundPosition: (-W / 2) + 'px 0' }, { backgroundPosition: (W / 2) + 'px 0' }], { duration: PERIOD / 2, iterations: Infinity, easing: 'linear' });
+    // a tile one title wide with the highlight in its middle, moving one width every SHEEN ms
+    sheen = sflt.animate([{ backgroundPosition: (-W / 2) + 'px 0' }, { backgroundPosition: (W / 2) + 'px 0' }], { duration: SHEEN, iterations: Infinity, easing: 'linear' });
     t0 = performance.now(); last = -1;
   }
   function tick(now) {   // fire each beat on the same clock as the sheen, so they never drift apart

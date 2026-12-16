@@ -62,14 +62,14 @@ while(true){
 
 /* ECG pulse behind STRENGTH FOR LIFE, looping all the time.
    Four equal heartbeats, evenly spaced along the full title, one at a time from left to right, then round again.
-   The shimmer is a repeating sheen that glides across at double the pulse's pace. */
+   The shimmer is a soft repeating sheen that glides across on its own slower loop. */
 (function () {
   var sflt = document.getElementById('sflt'); if (!sflt) return;
   var band = sflt.parentElement, NS = 'http://www.w3.org/2000/svg';
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'ecg'); svg.setAttribute('aria-hidden', 'true');
   band.appendChild(svg);
-  var BEATS = 4, DRAW = 300, HOLD = 100, FADE = 300, STEP = DRAW + HOLD + FADE, PERIOD = BEATS * STEP, LOW = 0.1;
+  var BEATS = 4, DRAW = 300, HOLD = 100, FADE = 300, STEP = DRAW + HOLD + FADE, PERIOD = BEATS * STEP, LOW = 0.1, SHEEN = 3600;   // SHEEN: ms for the sheen to cross the title once
   var paths = [0, 1, 2, 3].map(function () { var p = document.createElementNS(NS, 'path'); p.style.opacity = 0; svg.appendChild(p); return p; });
   function build() {
     var b = band.getBoundingClientRect(), t = sflt.getBoundingClientRect();
@@ -100,8 +100,8 @@ while(true){
     var W = sflt.getBoundingClientRect().width;
     if (sheen) sheen.cancel();
     sflt.style.backgroundSize = W + 'px 100%'; sflt.style.backgroundRepeat = 'repeat-x';
-    // a tile one title wide with the highlight in its middle, moving one width every half PERIOD: twice the pulse's pace
-    sheen = sflt.animate([{ backgroundPosition: (-W / 2) + 'px 0' }, { backgroundPosition: (W / 2) + 'px 0' }], { duration: PERIOD / 2, iterations: Infinity, easing: 'linear' });
+    // a tile one title wide with the highlight in its middle, moving one width every SHEEN ms
+    sheen = sflt.animate([{ backgroundPosition: (-W / 2) + 'px 0' }, { backgroundPosition: (W / 2) + 'px 0' }], { duration: SHEEN, iterations: Infinity, easing: 'linear' });
     t0 = performance.now(); last = -1;
   }
   function tick(now) {   // fire each beat on the same clock as the sheen, so they never drift apart
