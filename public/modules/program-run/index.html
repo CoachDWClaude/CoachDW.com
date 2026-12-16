@@ -60,6 +60,13 @@ html{scroll-padding-top:calc(var(--hh,120px) + 64px)}
 .wk h3{margin:0 0 6px;font-size:20px}
 .wk ol{margin:0;padding-left:1.6em;color:var(--mute);line-height:1.7}
 .wk b{font-weight:400;color:var(--ink)}
+.join{display:flex;align-items:center;justify-content:center;min-height:52px;margin:16px 0;border-radius:999px;background:var(--red);color:#fff;text-decoration:none;font-size:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.lc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.lh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line)}
+.lh b{font-weight:400;color:var(--red);font-size:18px}
+.cp{min-height:44px;min-width:92px;border-radius:999px;border:1px solid var(--red);background:var(--red);color:#fff;cursor:pointer;font-size:16px}
+.lc pre{margin:0;padding:12px 14px;font:13.5px/1.55 'Special Elite','Courier New',monospace;white-space:pre-wrap;color:var(--soft);max-height:360px;overflow:auto}
 .mantra{text-align:center;color:var(--red);font-size:clamp(20px,4.6vw,28px);line-height:1.2;margin:22px 0 0}
 .hair{margin:18px 0 4px;padding:16px;text-align:center;background:#0b0b0b;color:#fff;border:2px solid var(--red);border-radius:12px;font-size:clamp(20px,5vw,28px);line-height:1.15}
 .hair b{font-weight:400;color:var(--red)}
@@ -76,7 +83,7 @@ html{scroll-padding-top:calc(var(--hh,120px) + 64px)}
   <div class="band"><div class="rl"></div><p class="sfl"><span id="sflt"><i>Strength</i> <i>For</i> <i>Life</i></span></p><div class="rl"></div></div>
 </header>
 <nav class="secs" aria-label="Sections"><div class="bar"><div>
-  <a href="#start">Start here</a><a href="#week">Your week</a><a href="#sessions">Sessions</a><a href="#lifting">How to lift</a><a href="#progress">Progress</a><a href="#safety">Safety</a>
+  <a href="#start">Start here</a><a href="#week">Your week</a><a href="#sessions">Sessions</a><a href="#lifting">How to lift</a><a href="#progress">Progress</a><a href="#log">Log it</a><a href="#safety">Safety</a>
 </div><span id="thslot"></span></div></nav>
 <main class="wrap">
   <p class="lead">The program. Take it, it's yours. Everything you need to train it properly is here, so the app can stay clean and simple.</p>
@@ -155,6 +162,108 @@ html{scroll-padding-top:calc(var(--hh,120px) + 64px)}
     ]'></div>
     <div class="box"><b>Moving up a phase</b>You move up when all four are there: you hit the strength standards, you have improved on where you started, you have done the sessions, and you have turned up consistently. Miss one and you stay where you are.</div>
     <p class="mantra">Work hard. Work smart. Repeat. Assess. Adjust.</p>
+  </section>
+
+  <section id="log" class="sec">
+    <h2>Log it</h2>
+    <p class="sub">Your lifts, your way.</p>
+    <div class="vl" data-items='[
+      {"t":"The app","d":"Join the tribe FREE on Skool and use the Strength For Life app. It works out every weight for you."},
+      {"t":"WhatsApp or iLOG","d":"Log by chat, or in the iLOG journal, as they roll out to the tribe."},
+      {"t":"Raw dog it","d":"Copy a card below into the notes on your phone and fill it in as you go. One for Push, one for Pull."}
+    ]'></div>
+    <a class="join" href="https://www.skool.com/strengthforlife-5963">Join the tribe FREE on Skool</a>
+    <div class="cards">
+      <div class="lc"><div class="lh"><b>Push card</b><button type="button" class="cp" data-c="c-push">Copy</button></div><pre id="c-push">STRENGTH FOR LIFE - PUSH
+Date:
+Phase:
+Days since last session:
+Feel 1-5:   Sleep 1-5:
+
+SQUAT  (version: ______)
+1 Warm up 50% x 10-12:  ___ kg x ___
+2 Primer 75% x 8-10:  ___ kg x ___
+3 Top set 7RM:  ___ kg x ___
+4 Phase 2+:  ___ kg x ___
+Next session:  ___ kg
+
+SHOULDER PRESS  (version: ______)
+1 Warm up 50% x 10-12:  ___ kg x ___
+2 Primer 75% x 8-10:  ___ kg x ___
+3 Top set 7RM:  ___ kg x ___
+4 Phase 2+:  ___ kg x ___
+Next session:  ___ kg
+
+CHEST PRESS  (version: ______)
+1 Warm up 50% x 10-12:  ___ kg x ___
+2 Primer 75% x 8-10:  ___ kg x ___
+3 Top set 7RM:  ___ kg x ___
+4 Phase 2+:  ___ kg x ___
+Next session:  ___ kg
+
+DIPS  (version: ______)
+1 Warm up 50% x 10-12:  BW + ___ kg x ___
+2 Primer 75% x 8-10:  BW + ___ kg x ___
+3 Top set 7RM:  BW + ___ kg x ___
+4 Phase 2+:  BW + ___ kg x ___
+Next session:  BW + ___ kg
+
+ISOLATION (Phase 3, max 2):
+______  ___ kg x ___
+______  ___ kg x ___
+
+NOTES:
+
+
+7+ reps = up next time. 5 or 6 = same again. 4 or fewer = down 5%.
+Fewer reps than last time on a top set = RED FLAG, no more sets.
+Join the tribe FREE: skool.com/strengthforlife-5963</pre></div>
+      <div class="lc"><div class="lh"><b>Pull card</b><button type="button" class="cp" data-c="c-pull">Copy</button></div><pre id="c-pull">STRENGTH FOR LIFE - PULL
+Date:
+Phase:
+Days since last session:
+Feel 1-5:   Sleep 1-5:
+
+DEFICIT HINGE  (version: ______)
+1 Warm up 50% x 10-12:  ___ kg x ___
+2 Primer 75% x 8-10:  ___ kg x ___
+3 Top set 7RM:  ___ kg x ___
+4 Phase 2+:  ___ kg x ___
+Next session:  ___ kg
+
+PULL UP / DOWN  (version: ______)
+1 Warm up 50% x 10-12:  BW + ___ kg x ___
+2 Primer 75% x 8-10:  BW + ___ kg x ___
+3 Top set 7RM:  BW + ___ kg x ___
+4 Phase 2+:  BW + ___ kg x ___
+Next session:  BW + ___ kg
+
+ROW  (version: ______)
+1 Warm up 50% x 10-12:  ___ kg x ___
+2 Primer 75% x 8-10:  ___ kg x ___
+3 Top set 7RM:  ___ kg x ___
+4 Phase 2+:  ___ kg x ___
+Next session:  ___ kg
+
+UPRIGHT ROW  (version: ______)
+1 Warm up 50% x 10-12:  ___ kg x ___
+2 Primer 75% x 8-10:  ___ kg x ___
+3 Top set 7RM:  ___ kg x ___
+4 Phase 2+:  ___ kg x ___
+Next session:  ___ kg
+
+ISOLATION (Phase 3, max 2):
+______  ___ kg x ___
+______  ___ kg x ___
+
+NOTES:
+
+
+7+ reps = up next time. 5 or 6 = same again. 4 or fewer = down 5%.
+Fewer reps than last time on a top set = RED FLAG, no more sets.
+Join the tribe FREE: skool.com/strengthforlife-5963</pre></div>
+    </div>
+    <p class="txt">New card for every session. Copy last session's numbers into "Next session" and you always know what's on the bar.</p>
   </section>
 
   <section id="safety" class="sec">
@@ -429,6 +538,15 @@ window.SFLRun = (function () {
   };
   addEventListener('scroll', mark, { passive: true }); mark();
   links.forEach((a, i) => a.addEventListener('click', () => setTimeout(() => { links.forEach((x, k) => x.classList.toggle('on', k === i)); }, 600)));
+
+  /* copy a log card */
+  document.querySelectorAll('.cp').forEach(b => b.addEventListener('click', async () => {
+    const pre = document.getElementById(b.dataset.c), txt = pre.textContent;
+    let ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+    if (!ok) { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); try { ok = document.execCommand('copy'); } catch (e) {} }
+    b.textContent = ok ? 'Copied' : 'Select & copy'; setTimeout(() => { b.textContent = 'Copy'; }, 2200);
+  }));
 }
 </script>
 </body>
