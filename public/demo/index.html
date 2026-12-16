@@ -328,7 +328,8 @@ nav button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 4px 0 var(--
 <script>
 /* ---------- progression engine (pure functions, same for every exercise) ---------- */
 const rnd = x => Math.sign(x) * Math.round(Math.abs(x));            // Sheets ROUND
-let BWKG = 80;                                  // member bodyweight: dips and pull ups load is bodyweight PLUS added weight
+const BW_PCT = 0.9;                              // dips and pull ups move about 90% of scale weight: both arms (about 10%) stay on the bar (Danny, 16 Dec 2026)
+let BWKG = 80 * BW_PCT;                         // bodyweight share of the load: dips and pull ups load is this PLUS added weight
 const ref = ex => ex.bw ? BWKG : ex.start;      // bodyweight lifts step in plate increments from bodyweight
 const bwt = d => { d = Math.round(d * 100) / 100; return d === 0 ? 'BW' : d > 0 ? 'BW + ' + d : 'BW \u2212 ' + (-d); };
 const show = (ex, w) => ex.bw ? bwt(w - BWKG) + (Math.abs(w - BWKG) < .005 ? '' : ' kg') : Math.round(w * 100) / 100 + ' kg';
@@ -360,7 +361,7 @@ function nextLoad(ex, reps, S) {
 const kg = n => String(Math.round(n * 100) / 100);
 
 /* ---------- state ---------- */
-const APP_NAME = 'SFL App - Demo', APP_VERSION = 'v1.2';   // release channel and version
+const APP_NAME = 'SFL App - Demo', APP_VERSION = 'v1.3';   // release channel and version
 const KEY = 'sfl-demo-v2';   // v2: fresh start with example history
 const DEMO = true;            // demo-only shortcuts: skip health check, skip safety checks, no retest card
 const QUOTES = ['1% better every day', 'Just one more rep', 'Fail on seven. Come back stronger.', 'Strict reps or no reps'];
@@ -386,8 +387,13 @@ let D;
 try { D = JSON.parse(localStorage.getItem(KEY)); } catch (_) {}
 if (!D || !D.ex) D = seed();
 function bwInit() {                              // first run with bodyweight: dips and pull ups become bodyweight + added
-  if (D.S.bodyweight == null) { D.S.bodyweight = 80; D.ex.forEach(x => { if (x.id === 'dip' || x.id === 'pull') { x.bw = true; x.start += 80; x.adj += 80; if (x.lastW != null) x.lastW += 80; } }); }
-  BWKG = D.S.bodyweight;
+  if (D.S.bodyweight == null) { D.S.bodyweight = 80; D.S.bwPct = BW_PCT; D.ex.forEach(x => { if (x.id === 'dip' || x.id === 'pull') { x.bw = true; x.start += 80 * BW_PCT; x.adj += 80 * BW_PCT; if (x.lastW != null) x.lastW += 80 * BW_PCT; } }); }
+  if (D.S.bwPct !== BW_PCT) {                     // saved at full bodyweight: move bodyweight lifts to the new share, added weight unchanged
+    const d = D.S.bodyweight * (BW_PCT - (D.S.bwPct || 1));
+    D.ex.forEach(x => { if (x.bw) { x.start += d; x.adj += d; if (x.lastW != null) x.lastW += d; } });
+    D.S.bwPct = BW_PCT;
+  }
+  BWKG = D.S.bodyweight * BW_PCT;
 }
 bwInit();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (_) {} };
@@ -733,7 +739,7 @@ function lift() {
     <div class="set"><span class="n">Set 2</span><span class="w">${showS(ex, w75)}</span><span class="r">8&ndash;10 reps</span></div>
     <div class="set top"><span class="n">Set 3</span><span class="w${ex.bw ? ' bwl' : ''}">${showS(ex, w)}</span><span class="r">${p2 ? `Stop at ${S.trigger}` : 'Strict technical failure'}</span></div>
   </div>
-  ${ex.bw ? `<p class="note">BW = your bodyweight, ${kg(BWKG)} kg. Top set total load: ${kg(w)} kg. The 5% is worked out on bodyweight plus added weight. BW \u2212 means assisted.</p>` : ''}
+  ${ex.bw ? `<p class="note">BW = 90% of your bodyweight (both arms stay on the bar): ${kg(BWKG)} of your ${kg(D.S.bodyweight)} kg. Top set total load: ${kg(w)} kg. The 5% is worked out on that plus added weight. BW \u2212 means assisted.</p>` : ''}
   <button class="btn${restEnd && restEnd <= Date.now() ? ' red' : ''}" id="rest-go">${restLabel()}</button>
   <div class="stack" style="gap:8px"><span class="eyebrow">${test ? 'Strict reps you got' : 'Set 3 reps &middot; ' + target(ex)}</span>
     <div class="step"><button id="r-minus" aria-label="One rep fewer">&minus;</button><output id="r-out">${r}</output><button id="r-plus" aria-label="One rep more">+</button></div>
@@ -905,7 +911,7 @@ function coach() {
       <label for="trig">Trigger reps<input id="trig" type="number" min="1" inputmode="numeric" value="${S.trigger}"></label></div>
     ${m7 ? `<label for="extra">Extra % per rep past the trigger<input id="extra" type="number" step="0.5" min="0" inputmode="decimal" value="${S.pctExtra ?? 2.5}"></label>` : ''}
     ${m7 ? `<label for="drop">Drop the load below this many reps<input id="drop" type="number" min="0" inputmode="numeric" value="${S.dropBelow ?? 5}"></label>` : ''}
-    <label for="bwkg">Bodyweight, kg (dips and pull ups: load is bodyweight plus added weight)<input id="bwkg" type="number" step="0.5" min="20" inputmode="decimal" value="${kg(BWKG)}"></label>
+    <label for="bwkg">Bodyweight, kg (dips and pull ups: load is 90% of bodyweight plus added weight)<input id="bwkg" type="number" step="0.5" min="20" inputmode="decimal" value="${kg(D.S.bodyweight)}"></label>
     <label for="restsec">Rest between sets, seconds<input id="restsec" type="number" min="10" step="5" inputmode="numeric" value="${S.restSec ?? 120}"></label>
     <div class="stack" style="gap:6px"><span class="eyebrow">Programme phase</span>
       <div class="seg"><button id="ph-1" data-ph="1" aria-pressed="${S.phase === 1}">Phase 1 &middot; 3 sets</button><button id="ph-2" data-ph="2" aria-pressed="${S.phase === 2}">Phase 2 &middot; 4 sets</button></div></div>
@@ -1217,7 +1223,7 @@ document.addEventListener('change', ev => {
   const t = ev.target, v = parseFloat(t.value), S = D.S;
   if (t.id === 'g-ex') { gEx = t.value; return render(); }
   if (t.id === 'pred') { { const x = lst()[cur.i]; if (!(v > 0 || (x.bw && v >= 0))) return; if ($('exnote')) cur.note = $('exnote').value; x.start = x.adj = x.bw ? v + BWKG : v; x.lastW = null; x.lastReps = null; save(); render(); } return; }
-  if (t.id === 'bwkg') { if (v >= 20) { const d = v - BWKG; D.ex.forEach(x => { if (x.bw) { x.start += d; x.adj += d; if (x.lastW != null) x.lastW += d; } }); S.bodyweight = BWKG = v; save(); render(); } return; }
+  if (t.id === 'bwkg') { if (v >= 20) { const d = v * BW_PCT - BWKG; D.ex.forEach(x => { if (x.bw) { x.start += d; x.adj += d; if (x.lastW != null) x.lastW += d; } }); S.bodyweight = v; BWKG = v * BW_PCT; save(); render(); } return; }
   if (t.dataset.pl) { pls()[+t.dataset.pl.slice(1)][t.dataset.pl[0]] = t.value.trim(); save(); render(); return; }
   if (t.id === 'rule') S.rule = t.value;
   else if (t.id === 'pct' && v >= 0) S[S.rule === 'm7' ? 'pctM7' : 'pctSheet'] = v;
