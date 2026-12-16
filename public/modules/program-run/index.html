@@ -30,7 +30,6 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #sflt{position:relative;z-index:1;display:inline-block;white-space:nowrap;line-height:1;letter-spacing:.02em;text-transform:uppercase;
   background:linear-gradient(105deg,var(--red) 0%,var(--red) 42%,#de2e2e 47%,#f26a6a 50%,#de2e2e 53%,var(--red) 58%,var(--red) 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 #sflt i{font-style:normal}
-#sflt.shine{animation:shine 1.4s cubic-bezier(.45,0,.55,1)}
 @keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
 .sfl .ecg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
 .sfl .ecg path{fill:none;stroke:#ff2a2a;stroke-opacity:.8;stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(255,30,30,.7))}
@@ -506,32 +505,35 @@ window.SFLRun = (function () {
   fit(); addEventListener('resize', fit); if (document.fonts) document.fonts.ready.then(fit);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'ecg'); svg.setAttribute('aria-hidden', 'true'); band.appendChild(svg);
-  const words = [...sflt.querySelectorAll('i')];
+  const BEATS = 4, words = [0, 1, 2, 3];   // four equal heartbeats, evenly spaced along the whole title
   const paths = words.map(() => { const p = document.createElementNS(NS, 'path'); p.style.opacity = 0; svg.appendChild(p); return p; });
   const build = () => {
     const b = band.getBoundingClientRect(), t = sflt.getBoundingClientRect();
     svg.setAttribute('viewBox', '0 0 ' + b.width + ' ' + b.height);
     const top = 2, bot = b.height - 2, base = (t.top + t.bottom) / 2 - b.top, amp = base - top, u = Math.min(parseFloat(getComputedStyle(sflt).fontSize) * .14, 11);
     words.forEach((w, k) => {
-      const r = w.getBoundingClientRect(), c = (r.left + r.right) / 2 - b.left;
+      const c = t.left - b.left + t.width * (k + .5) / BEATS;
       let d = 'M' + (c - 7 * u).toFixed(1) + ' ' + base.toFixed(1);
       const L = (dx, dy) => { d += ' L' + (c + dx * u).toFixed(1) + ' ' + (base - dy).toFixed(1); };
       L(-4.6, 0); L(-3.8, amp * .12); L(-3.0, 0); L(-1.2, 0); L(-.6, -amp * .14); L(0, amp); L(.7, -(bot - base)); L(1.3, 0); L(2.6, 0); L(3.6, amp * .22); L(4.6, 0); L(7, 0);
       paths[k].setAttribute('d', d);
     });
   };
+  const DRAW = 300, HOLD = 100, FADE = 300, STEP = DRAW + HOLD + FADE, X0 = -0.3, X1 = 1.3, V = 0.25 / STEP;
+  const LEAD = (0.125 - X0) / V, TOTAL = (X1 - X0) / V;   // the shimmer passes over each beat as it spikes
   const beat = k => {
-    if (k >= paths.length) return;
     const p = paths[k], len = p.getTotalLength();
     p.style.strokeDasharray = len; p.style.opacity = 1;
-    p.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 450, easing: 'linear', fill: 'forwards' }).onfinish = () => {
-      p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, delay: 150, easing: 'ease-out', fill: 'forwards' }).onfinish = () => { p.style.opacity = 0; };
-      setTimeout(() => beat(k + 1), 720);
+    p.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: DRAW, easing: 'linear', fill: 'forwards' }).onfinish = () => {
+      p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE, delay: HOLD, easing: 'ease-out', fill: 'forwards' }).onfinish = () => { p.style.opacity = 0; };
     };
   };
+  const pos = x => ((1.5 - x) / 2 * 100).toFixed(2) + '% 0';
   const pulse = () => {
-    sflt.classList.remove('shine'); void sflt.offsetWidth; sflt.classList.add('shine');
-    if (paths[0].animate) { build(); beat(0); }
+    if (!paths[0].animate) return;
+    build();
+    sflt.animate([{ backgroundPosition: pos(X0) }, { backgroundPosition: pos(X1) }], { duration: TOTAL, easing: 'linear' });
+    paths.forEach((p, k) => setTimeout(() => beat(k), LEAD + k * STEP - DRAW / 2));
   };
   if (!reduce) { setTimeout(pulse, 900); setInterval(pulse, 7500); }
 

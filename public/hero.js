@@ -61,22 +61,25 @@ while(true){
 })();
 
 /* ECG pulse behind STRENGTH FOR LIFE: runs each time the hero adds the 'shine' class (just before each typed line).
-   One heartbeat at a time, left to right: it draws behind STRENGTH and fades, then FOR, then LIFE. */
+   One heartbeat at a time, left to right: four equal beats, evenly spaced along the full title. */
 (function () {
   var sflt = document.getElementById('sflt'); if (!sflt) return;
   var band = sflt.parentElement, NS = 'http://www.w3.org/2000/svg';
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'ecg'); svg.setAttribute('aria-hidden', 'true');
   band.appendChild(svg);
-  var words = [].slice.call(sflt.querySelectorAll('i'));
+  var BEATS = 4, words = [0, 1, 2, 3];   // four equal heartbeats, evenly spaced along the whole of STRENGTH FOR LIFE
   var paths = words.map(function () { var p = document.createElementNS(NS, 'path'); p.style.opacity = 0; svg.appendChild(p); return p; });
-  var running = false, DRAW = 450, HOLD = 150, FADE = 450, GAP = 120;
+  // Timing: one beat every STEP ms, each drawn, held and faded before the next. The shimmer glides across at the same
+  // pace, so its highlight passes over each beat exactly as it spikes.
+  var running = false, DRAW = 300, HOLD = 100, FADE = 300, STEP = DRAW + HOLD + FADE, X0 = -0.3, X1 = 1.3, V = 0.25 / STEP;
+  var LEAD = (0.125 - X0) / V, TOTAL = (X1 - X0) / V;   // first beat peaks when the highlight reaches 1/8 of the title
   function build() {
     var b = band.getBoundingClientRect(), t = sflt.getBoundingClientRect();
     svg.setAttribute('viewBox', '0 0 ' + b.width + ' ' + b.height);
     var top = 2, bot = b.height - 2, base = (t.top + t.bottom) / 2 - b.top, amp = base - top, fs = parseFloat(getComputedStyle(sflt).fontSize), u = Math.min(fs * 0.14, 11);
     words.forEach(function (w, k) {
-      var r = w.getBoundingClientRect(), c = (r.left + r.right) / 2 - b.left, d = 'M' + (c - 7 * u).toFixed(1) + ' ' + base.toFixed(1);
+      var c = t.left - b.left + t.width * (k + .5) / BEATS, d = 'M' + (c - 7 * u).toFixed(1) + ' ' + base.toFixed(1);
       var L = function (dx, dy) { d += ' L' + (c + dx * u).toFixed(1) + ' ' + (base - dy).toFixed(1); };
       // P wave, Q dip, tall R spike, deep S, back to baseline, T wave
       L(-4.6, 0); L(-3.8, amp * .12); L(-3.0, 0);
@@ -85,15 +88,22 @@ while(true){
       paths[k].setAttribute('d', d);
     });
   }
-  function beat(k) {
-    if (k >= paths.length) { running = false; return; }
+  function beat(k) {   // draw, hold, fade
     var p = paths[k], len = p.getTotalLength();
     p.style.strokeDasharray = len; p.style.opacity = 1;
     p.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: DRAW, easing: 'linear', fill: 'forwards' }).onfinish = function () {
       p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE, delay: HOLD, easing: 'ease-out', fill: 'forwards' }).onfinish = function () { p.style.opacity = 0; };
-      setTimeout(function () { beat(k + 1); }, HOLD + FADE + GAP);   // next word only once this one has gone
     };
   }
-  function pulse() { if (running || !svg.animate && !paths[0].animate) return; running = true; build(); beat(0); }
+  function shimmer() {   // highlight x (0 to 1 across the title) maps to background-position (1.5 - x) / 2 on the 300% gradient
+    var pos = function (x) { return ((1.5 - x) / 2 * 100).toFixed(2) + '% 0'; };
+    sflt.animate([{ backgroundPosition: pos(X0) }, { backgroundPosition: pos(X1) }], { duration: TOTAL, easing: 'linear' });
+  }
+  function pulse() {
+    if (running || !paths[0].animate) return; running = true; build(); shimmer();
+    paths.forEach(function (p, k) { setTimeout(function () { beat(k); }, LEAD + k * STEP - DRAW / 2); });   // spike sits at mid-draw
+    setTimeout(function () { running = false; }, TOTAL);
+  }
   new MutationObserver(function () { if (sflt.classList.contains('shine')) pulse(); }).observe(sflt, { attributes: true, attributeFilter: ['class'] });
+  if (sflt.classList.contains('shine')) setTimeout(pulse, 60);   // the first line's shine fires before this script runs
 })();
