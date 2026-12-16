@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steps module</title>
+<meta name="claude:search" content="A reusable steps-of-a-process module, shown twice: joining a training community and the steps of a strength program. Numbered step buttons sit around the edge of a circle, or on the corners of a shape with one corner per step; tapping a number shows that step's title and full description in the centre. Black, white and red, in a typewriter font. Like a process wheel or cycle diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--ink:#fff;--mute:#b9b9b9;--red:#cc0000;--line:#3a3a3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Special Elite','Courier New',monospace;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1000px;margin:0 auto;padding:22px 16px 40px}
+h1{font-weight:400;font-size:clamp(30px,6vw,48px);line-height:1.05;color:var(--red);margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 16px;max-width:60ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}
+.bar button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.bar button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0;text-align:center}
+.blk{padding:26px 0 30px;border-top:1px solid rgba(204,0,0,.85)}
+.blk h2{font-weight:400;font-size:clamp(28px,5.5vw,44px);line-height:1.05;color:var(--red);margin:0}
+.blk .sub{margin:2px 0 14px;color:#cfcfcf;font-size:clamp(16px,2.4vw,20px)}
+</style>
+<div class="wrap">
+  <h1>Steps of a process</h1>
+  <p class="lead">Tap a number around the edge to bring that step into the middle. Swipe the middle, or use the arrow keys, to move through them in order.</p>
+
+  <section class="blk" id="tribe">
+    <h2>Join The Tribe</h2>
+    <p class="sub">The sign-up process</p>
+    <div class="bar" role="group" aria-label="Shape"><button type="button" data-shape="circle" aria-pressed="true">Circle</button><button type="button" data-shape="shape" aria-pressed="false">6 corners</button></div>
+    <div class="mod"></div>
+  </section>
+
+  <section class="blk" id="program">
+    <h2>Strength For Life</h2>
+    <p class="sub">The program</p>
+    <div class="bar" role="group" aria-label="Shape"><button type="button" data-shape="circle" aria-pressed="false">Circle</button><button type="button" data-shape="shape" aria-pressed="true">7 corners</button></div>
+    <div class="mod"></div>
+  </section>
+  <p class="note">Draft wording, built from your own rules. Tell me what to change.</p>
+</div>
+
+<style>
+/* ---------- SFLSteps module (self-contained; copy this <style> and the script below) ---------- */
+.sfs{--accent:#cc0000;--ink:#fff;--mute:#b9b9b9;--track:#333;--face:#141414;width:min(100%,600px);margin:0 auto;container-type:inline-size;font-family:'Special Elite','Courier New',monospace;color:var(--ink);touch-action:pan-y}
+.sfs .stage{position:relative;aspect-ratio:1}
+.sfs .below{display:none;border-top:1px solid var(--accent);margin-top:4px;padding:14px 4px 0;text-align:center;font-size:16px;line-height:1.5;color:#ddd;min-height:6.5em}
+.sfs .below p{margin:0;animation:sfsIn .45s ease both}
+.sfs.long .mid .in .d{display:none}.sfs.long .below{display:block}
+@container (max-width:480px){.sfs .mid .in .d{display:none}.sfs .below{display:block}}
+.sfs svg.trk{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.sfs .trk .base{fill:none;stroke:var(--track);stroke-width:.5}
+.sfs .trk .prog{fill:none;stroke:var(--accent);stroke-width:.7;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.sfs .node{position:absolute;transform:translate(-50%,-50%);width:clamp(44px,12.5cqw,70px);aspect-ratio:1;border-radius:50%;border:2px solid #fff;background:var(--face);color:#fff;font:inherit;font-size:clamp(18px,5.4cqw,30px);line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .25s,border-color .25s,transform .25s;z-index:2}
+.sfs.sq .node{border-radius:10px}
+.sfs .node.seen{border-color:var(--accent)}
+.sfs .node[aria-current=step]{background:var(--accent);border-color:var(--accent);transform:translate(-50%,-50%) scale(1.12)}
+.sfs .node:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.sfs .lbl{position:absolute;width:clamp(64px,20cqw,124px);font-size:clamp(11px,3.1cqw,15px);line-height:1.15;color:var(--mute);text-align:center;pointer-events:none;transition:color .25s;z-index:1}
+.sfs .lbl.on{color:#fff}
+.sfs .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--mw,var(--mwj,50%));height:var(--mw,var(--mwj,50%));border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6% 4%;overflow:hidden}
+.sfs.sq .mid{border-radius:0}
+.sfs .mid .in{max-height:100%;overflow-y:auto;scrollbar-width:none;animation:sfsIn .45s ease both}
+.sfs .mid .in::-webkit-scrollbar{display:none}
+.sfs .mid .n{display:block;color:var(--accent);font-size:clamp(28px,11cqw,64px);line-height:.95}
+.sfs .mid .t{display:block;font-size:clamp(16px,4.6cqw,26px);line-height:1.1;margin:.2em 0 .35em}
+.sfs .mid .d{display:block;font-size:clamp(12px,3.2cqw,16px);line-height:1.4;color:#ddd}
+.sfs .mid .of{display:block;font-size:clamp(11px,2.6cqw,13px);color:var(--mute);margin-top:.6em}
+@keyframes sfsIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* ---------- end SFLSteps styles ---------- */
+</style>
+
+<script>
+/* SFLSteps: steps of a process around a circle, or on a shape with one corner per step.
+   SFLSteps.mount(el, { steps:[{title, desc}], shape:'circle'|'shape', start:0 })  -> { go(i), setShape(s), destroy() }
+   Also works from markup: <div data-sfl-steps='{"shape":"circle","steps":[...]}'></div> */
+window.SFLSteps = (function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function mount(el, opt) {
+    opt = opt || {};
+    var steps = opt.steps || [], N = steps.length, shape = opt.shape === 'circle' ? 'circle' : 'shape', cur = Math.max(0, Math.min(N - 1, opt.start || 0)), seen = {};
+    el.classList.add('sfs'); el.innerHTML = '';
+    var stage = document.createElement('div'); stage.className = 'stage'; el.appendChild(stage);
+    var below = document.createElement('div'); below.className = 'below'; below.setAttribute('aria-hidden', 'true'); el.appendChild(below);
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'trk'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('aria-hidden', 'true');
+    var base = document.createElementNS(NS, 'path'), prog = document.createElementNS(NS, 'path');
+    base.setAttribute('class', 'base'); prog.setAttribute('class', 'prog'); svg.appendChild(base); svg.appendChild(prog); stage.appendChild(svg);
+    var mid = document.createElement('div'); mid.className = 'mid'; mid.setAttribute('aria-live', 'polite'); stage.appendChild(mid);
+    var nodes = [], lbls = [];
+    steps.forEach(function (s, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'node'; b.textContent = i + 1;
+      b.setAttribute('aria-label', 'Step ' + (i + 1) + ': ' + (s.title || ''));
+      b.addEventListener('click', function () { go(i); });
+      var l = document.createElement('span'); l.className = 'lbl'; l.textContent = s.title || '';
+      stage.appendChild(l); stage.appendChild(b); nodes.push(b); lbls.push(l);
+    });
+    var R = 33, pts = [], fracs = [];   // positions in % of the box
+    // 'circle': nodes round a ring. 'shape': a regular shape with one corner per step (3 steps = triangle, 5 = pentagon...), a node on each corner
+    function layout() {
+      el.classList.toggle('sq', shape === 'shape' && N >= 3);
+      pts = []; fracs = [];
+      for (var i = 0; i < N; i++) { var a = -Math.PI / 2 + i * 2 * Math.PI / N; pts.push({ x: 50 + R * Math.cos(a), y: 50 + R * Math.sin(a), nx: Math.cos(a), ny: Math.sin(a) }); fracs.push(i / N); }
+      if (shape === 'circle' || N < 3) {
+        base.setAttribute('d', 'M50 ' + (50 - R) + ' A' + R + ' ' + R + ' 0 1 1 ' + (50 - .001) + ' ' + (50 - R) + 'Z');
+        el.style.setProperty('--mwj', '50%');
+      } else {
+        base.setAttribute('d', pts.map(function (p, i) { return (i ? 'L' : 'M') + p.x.toFixed(2) + ' ' + p.y.toFixed(2); }).join(' ') + ' Z');
+        var inr = R * Math.cos(Math.PI / N);   // distance from the middle to each side
+        el.style.setProperty('--mwj', Math.max(30, Math.min(50, 2 * inr - 12)) + '%');
+      }
+      prog.setAttribute('d', base.getAttribute('d'));
+      // progress runs along the track: on the shape, each step sits at an equal share of the perimeter, so fracs stay i/N
+      var W = stage.clientWidth || 1, off = 11.5;
+      pts.forEach(function (p, i) {
+        var b = nodes[i], l = lbls[i];
+        b.style.left = p.x + '%'; b.style.top = p.y + '%';
+        l.style.transform = 'none'; l.style.left = '0'; l.style.top = '0';
+        var lw = l.offsetWidth / W * 100, lh = l.offsetHeight / W * 100, nh = b.offsetWidth / W * 50 + 1;
+        var cx = p.x + p.nx * off, cy = p.y + p.ny * off;
+        var lx = Math.max(.5, Math.min(99.5 - lw, cx - lw / 2)), ly = cy - lh / 2;
+        // if keeping it on screen pushed the label over its node, put it under the node instead
+        var hitX = lx < p.x + nh && lx + lw > p.x - nh, hitY = ly < p.y + nh && ly + lh > p.y - nh;
+        if (hitX && hitY) { lx = Math.max(.5, Math.min(99.5 - lw, p.x - lw / 2)); ly = p.ny < -.2 ? p.y - nh - lh - .5 : p.y + nh + .5; }
+        ly = Math.max(.5, Math.min(99.5 - lh, ly));
+        l.style.left = lx + '%'; l.style.top = ly + '%';
+      });
+      paint();
+    }
+    function paint() {
+      var len = 100, pl = prog.getTotalLength ? prog.getTotalLength() : 0;
+      if (pl) { prog.style.strokeDasharray = pl; prog.style.strokeDashoffset = pl * (1 - (N > 1 ? fracs[cur] : 0)); }
+      nodes.forEach(function (b, i) { if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('seen', !!seen[i] && i !== cur); });
+      lbls.forEach(function (l, i) { l.classList.toggle('on', i === cur); });
+      var s = steps[cur] || {};
+      mid.innerHTML = '<div class="in"><span class="n">' + (cur + 1) + '</span><span class="t">' + esc(s.title) + '</span><span class="d">' + esc(s.desc) + '</span><span class="of">Step ' + (cur + 1) + ' of ' + N + '</span></div>';
+      below.innerHTML = '<p>' + esc(s.desc) + '</p>';
+      fit();
+    }
+    // shrink the description until it fits in the middle; if it still won't fit, it goes under the shape instead
+    function fit() {
+      var inn = mid.querySelector('.in'), d = mid.querySelector('.d'); if (!inn || !d) return;
+      el.classList.remove('long'); d.style.fontSize = '';
+      if (getComputedStyle(d).display === 'none') return;
+      var fs = parseFloat(getComputedStyle(d).fontSize), over = function () { return inn.scrollHeight > inn.clientHeight + 1; };
+      while (over() && fs > 12.5) { fs -= .5; d.style.fontSize = fs + 'px'; }
+      if (over()) el.classList.add('long');
+    }
+    function go(i) { if (!N) return; seen[cur] = true; cur = (i + N) % N; paint(); }
+    function key(e) { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); go(cur + 1); nodes[cur].focus(); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(cur - 1); nodes[cur].focus(); } }
+    el.addEventListener('keydown', key);
+    var sx = 0, sy = 0;   // sideways swipe on the middle moves a step
+    function ts(e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+    function te(e) { var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(cur + (dx < 0 ? 1 : -1)); }
+    mid.addEventListener('touchstart', ts, { passive: true }); mid.addEventListener('touchend', te, { passive: true });
+    layout();
+    var ro = window.ResizeObserver ? new ResizeObserver(function () { layout(); }) : null; if (ro) ro.observe(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    return {
+      go: go,
+      setShape: function (s) { shape = s === 'circle' ? 'circle' : 'shape'; layout(); },
+      destroy: function () { if (ro) ro.disconnect(); el.removeEventListener('keydown', key); el.innerHTML = ''; el.classList.remove('sfs', 'sq'); }
+    };
+  }
+  function auto() { document.querySelectorAll('[data-sfl-steps]').forEach(function (el) { try { mount(el, JSON.parse(el.getAttribute('data-sfl-steps'))); } catch (e) {} }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else auto();
+  var NAMES = { 3: 'Triangle', 4: 'Square', 5: 'Pentagon', 6: 'Hexagon', 7: 'Heptagon', 8: 'Octagon', 9: 'Nonagon', 10: 'Decagon' };
+  return { mount: mount, shapeName: function (n) { return NAMES[n] || n + ' corners'; } };
+})();
+</script>
+
+<script>
+{
+  const SETS = {
+    tribe: { shape: 'circle', steps: [
+      { title: 'Tap Join', desc: 'Hit any Join The Tribe button on coachdw.com or in the app. It takes you straight to the tribe on Skool.' },
+      { title: 'Join FREE', desc: 'Tap Join on the Strength For Life group. It costs nothing, and there are no card details to give.' },
+      { title: 'Sign up', desc: 'Make your free Skool account with your name and email, or log in if you already have one.' },
+      { title: 'Say hello', desc: 'Introduce yourself in the community. Tell us where you train and what you want strength for.' },
+      { title: 'Get the app', desc: 'Your Strength For Life app is waiting in the tribe. Save it to your home screen and it works like any other app.' },
+      { title: 'Start lifting', desc: 'Do your health check and strength test, then share your PBs with the tribe as they come. #LFG' }
+    ]},
+    program: { shape: 'shape', steps: [
+      { title: 'Health check', desc: 'A quick health check before anything else, so the program starts from a safe place for you.' },
+      { title: 'Strength test', desc: 'Find your top working set weight for every lift, one step at a time. No guessing, no ego.' },
+      { title: 'Push / Pull', desc: 'Three sessions a week, alternating Push and Pull. Simple, proven, and it beats the fancy splits.' },
+      { title: 'Warm up', desc: 'Every lift starts with 50% for 10 to 12 reps, then a primer at 75% for 8 to 10. Groove it, don\u2019t grind it.' },
+      { title: 'Magnificent 7', desc: 'One top set at your 7 rep max. Hit 7 and you go again at the same weight, stopping at 7. Fall short and set 4 drops back to 75% for as many as you can.' },
+      { title: 'Two 7s, add 5%', desc: 'Two sets of 7 and the weight goes up 5% next time. Small jumps, every session, for life.' },
+      { title: 'Assess, adjust', desc: 'Every 6 weeks we compare this block to the last. Still progressing? Change nothing. Work hard. Work smart. Repeat. Assess. Adjust.' }
+    ]}
+  };
+  for (const id in SETS) {
+    const sec = document.getElementById(id), m = SFLSteps.mount(sec.querySelector('.mod'), SETS[id]);
+    const bs = sec.querySelectorAll('.bar button');
+    bs[1].textContent = SFLSteps.shapeName(SETS[id].steps.length);
+    bs.forEach(b => b.addEventListener('click', () => { bs.forEach(x => x.setAttribute('aria-pressed', x === b)); m.setShape(b.dataset.shape); }));
+  }
+}
+</script>
+</body>
+</html>
