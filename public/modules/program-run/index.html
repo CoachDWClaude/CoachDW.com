@@ -14,7 +14,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Special Elite','Courier New',monospace;overflow-x:clip;transition:background .3s,color .3s}
 button,select{font:inherit}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.vl .it{opacity:1!important;transform:none!important}}
 </style>
 </head>
 <body>
@@ -73,9 +73,21 @@ html{scroll-padding-top:calc(var(--hh,120px) + 64px)}
 .vl{list-style:none;margin:0;padding:0;--nd:42px;position:relative}
 .vl .it{display:grid;grid-template-columns:var(--nd) minmax(0,1fr);gap:14px;position:relative;padding-bottom:14px}
 .vl .it:not(:last-child)::before{content:'';position:absolute;left:calc(var(--nd)/2 - 1px);top:var(--nd);bottom:0;width:2px;background:var(--red)}
-.vl .n{width:var(--nd);height:var(--nd);border-radius:50%;border:2px solid var(--red);display:grid;place-items:center;font-size:19px;color:var(--ink);background:var(--face)}
-.vl .t{display:block;font-size:clamp(17px,4.2vw,21px);line-height:1.2;padding-top:9px}
-.vl .d{display:block;color:var(--soft);font-size:16px;line-height:1.45;margin-top:3px}
+.vl .n{width:var(--nd);height:var(--nd);border-radius:50%;border:2px solid var(--red);display:grid;place-items:center;font:inherit;font-size:19px;color:var(--ink);background:var(--face);padding:0;cursor:pointer;position:relative;z-index:1;transition:background .25s,color .25s,transform .25s}
+.vl .plain .n{cursor:default}
+.vl .it.on .n{background:var(--red);color:#fff;transform:scale(1.06)}
+.vl .t{all:unset;display:flex;align-items:center;gap:10px;font-size:clamp(17px,4.2vw,21px);line-height:1.2;padding-top:9px;cursor:pointer}
+.vl .plain .t{cursor:default}
+.vl .t i{width:9px;height:9px;border-right:2px solid var(--red);border-bottom:2px solid var(--red);transform:rotate(45deg) translateY(-3px);transition:transform .3s;flex:none}
+.vl .it.on .t i{transform:rotate(225deg) translate(-2px,-2px)}
+.vl .dw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.vl .it.on .dw{grid-template-rows:1fr}
+.vl .dw>div{overflow:hidden}
+.vl .d{display:block;color:var(--soft);font-size:16px;line-height:1.45;padding-top:5px;opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s}
+.vl .it.on .d{opacity:1;transform:none}
+.vl .it{opacity:0;transform:translateX(-14px)}
+.vl.in .it{animation:vlIn .45s ease both;animation-delay:calc(var(--i) * 90ms)}
+@keyframes vlIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 
 </style>
 <header class="top">
@@ -527,8 +539,19 @@ window.SFLRun = (function () {
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   document.querySelectorAll('.vl[data-items]').forEach(v => {
     let items = []; try { items = JSON.parse(v.dataset.items); } catch (e) {}
-    v.innerHTML = items.map((x, i) => '<div class="it"><span class="n">' + (i + 1) + '</span><div><span class="t">' + esc(x.t) + '</span>' + (x.d ? '<span class="d">' + esc(x.d) + '</span>' : '') + '</div></div>').join('');
+    v.innerHTML = items.map((x, i) => x.d
+      ? '<div class="it' + (i === 0 ? ' on' : '') + '" style="--i:' + i + '"><button type="button" class="n" aria-expanded="' + (i === 0) + '" aria-label="' + esc(x.t) + '">' + (i + 1) + '</button><div><button type="button" class="t" tabindex="-1">' + esc(x.t) + '<i aria-hidden="true"></i></button><div class="dw"><div><span class="d">' + esc(x.d) + '</span></div></div></div></div>'
+      : '<div class="it plain" style="--i:' + i + '"><span class="n">' + (i + 1) + '</span><div><span class="t">' + esc(x.t) + '</span></div></div>').join('');
   });
+  /* tap a number (or its title) to open or close it */
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.vl .n, .vl .t'); if (!b || b.tagName !== 'BUTTON') return;
+    const it = b.closest('.it'), on = !it.classList.contains('on');
+    it.classList.toggle('on', on); it.querySelector('.n').setAttribute('aria-expanded', on);
+  });
+  /* numbers drop in one after another when a list scrolls into view */
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: .2 }) : null;
+  document.querySelectorAll('.vl').forEach(v => io ? io.observe(v) : v.classList.add('in'));
 
   /* sticky header height, and the section chip for wherever you are */
   const top = document.querySelector('.top'), setH = () => document.documentElement.style.setProperty('--hh', top.offsetHeight + 'px');
