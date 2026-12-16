@@ -60,50 +60,57 @@ while(true){
   window.addEventListener('orientationchange', function () { setTimeout(all, 300); });
 })();
 
-/* ECG pulse behind STRENGTH FOR LIFE: runs each time the hero adds the 'shine' class (just before each typed line).
-   One heartbeat at a time, left to right: four equal beats, evenly spaced along the full title. */
+/* ECG pulse behind STRENGTH FOR LIFE, looping all the time.
+   Four equal heartbeats, evenly spaced along the full title, one at a time from left to right, then round again.
+   The shimmer is a repeating sheen that glides across at double the pulse's pace. */
 (function () {
   var sflt = document.getElementById('sflt'); if (!sflt) return;
   var band = sflt.parentElement, NS = 'http://www.w3.org/2000/svg';
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'ecg'); svg.setAttribute('aria-hidden', 'true');
   band.appendChild(svg);
-  var BEATS = 4, words = [0, 1, 2, 3];   // four equal heartbeats, evenly spaced along the whole of STRENGTH FOR LIFE
-  var paths = words.map(function () { var p = document.createElementNS(NS, 'path'); p.style.opacity = 0; svg.appendChild(p); return p; });
-  // Timing: one beat every STEP ms, each drawn, held and faded before the next. The shimmer glides across at the same
-  // pace, so its highlight passes over each beat exactly as it spikes.
-  var running = false, DRAW = 300, HOLD = 100, FADE = 300, STEP = DRAW + HOLD + FADE, X0 = -0.3, X1 = 1.3, V = 0.25 / STEP;
-  var LEAD = (0.125 - X0) / V, TOTAL = (X1 - X0) / V;   // first beat peaks when the highlight reaches 1/8 of the title
+  var BEATS = 4, DRAW = 300, HOLD = 100, FADE = 300, STEP = DRAW + HOLD + FADE, PERIOD = BEATS * STEP, LOW = 0.1;
+  var paths = [0, 1, 2, 3].map(function () { var p = document.createElementNS(NS, 'path'); p.style.opacity = 0; svg.appendChild(p); return p; });
   function build() {
     var b = band.getBoundingClientRect(), t = sflt.getBoundingClientRect();
     svg.setAttribute('viewBox', '0 0 ' + b.width + ' ' + b.height);
-    var top = 2, bot = b.height - 2, base = (t.top + t.bottom) / 2 - b.top, amp = base - top, fs = parseFloat(getComputedStyle(sflt).fontSize), u = Math.min(fs * 0.14, 11);
-    words.forEach(function (w, k) {
+    var top = 2, bot = b.height - 2, base = t.top - b.top + t.height * (0.5 + LOW), amp = base - top, fs = parseFloat(getComputedStyle(sflt).fontSize), u = Math.min(fs * 0.14, 11);
+    paths.forEach(function (p, k) {
       var c = t.left - b.left + t.width * (k + .5) / BEATS, d = 'M' + (c - 7 * u).toFixed(1) + ' ' + base.toFixed(1);
       var L = function (dx, dy) { d += ' L' + (c + dx * u).toFixed(1) + ' ' + (base - dy).toFixed(1); };
       // P wave, Q dip, tall R spike, deep S, back to baseline, T wave
       L(-4.6, 0); L(-3.8, amp * .12); L(-3.0, 0);
       L(-1.2, 0); L(-0.6, -amp * .14); L(0, amp); L(0.7, -(bot - base)); L(1.3, 0);
       L(2.6, 0); L(3.6, amp * .22); L(4.6, 0); L(7, 0);
-      paths[k].setAttribute('d', d);
+      p.setAttribute('d', d); p.style.strokeDasharray = p.getTotalLength();
     });
   }
   function beat(k) {   // draw, hold, fade
     var p = paths[k], len = p.getTotalLength();
-    p.style.strokeDasharray = len; p.style.opacity = 1;
+    p.getAnimations().forEach(function (a) { a.cancel(); });   // clear last time round's fade, or it holds the beat invisible
+    p.style.opacity = 1;
     p.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: DRAW, easing: 'linear', fill: 'forwards' }).onfinish = function () {
       p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE, delay: HOLD, easing: 'ease-out', fill: 'forwards' }).onfinish = function () { p.style.opacity = 0; };
     };
   }
-  function shimmer() {   // highlight x (0 to 1 across the title) maps to background-position (1.5 - x) / 2 on the 300% gradient
-    var pos = function (x) { return ((1.5 - x) / 2 * 100).toFixed(2) + '% 0'; };
-    sflt.animate([{ backgroundPosition: pos(X0) }, { backgroundPosition: pos(X1) }], { duration: TOTAL, easing: 'linear' });
+  var sheen = null, t0 = 0, last = -1;
+  function start() {
+    if (!paths[0].animate) return;
+    build();
+    var W = sflt.getBoundingClientRect().width;
+    if (sheen) sheen.cancel();
+    sflt.style.backgroundSize = W + 'px 100%'; sflt.style.backgroundRepeat = 'repeat-x';
+    // a tile one title wide with the highlight in its middle, moving one width every half PERIOD: twice the pulse's pace
+    sheen = sflt.animate([{ backgroundPosition: (-W / 2) + 'px 0' }, { backgroundPosition: (W / 2) + 'px 0' }], { duration: PERIOD / 2, iterations: Infinity, easing: 'linear' });
+    t0 = performance.now(); last = -1;
   }
-  function pulse() {
-    if (running || !paths[0].animate) return; running = true; build(); shimmer();
-    paths.forEach(function (p, k) { setTimeout(function () { beat(k); }, LEAD + k * STEP - DRAW / 2); });   // spike sits at mid-draw
-    setTimeout(function () { running = false; }, TOTAL);
+  function tick(now) {   // fire each beat on the same clock as the sheen, so they never drift apart
+    requestAnimationFrame(tick);
+    if (!sheen) return;
+    var slot = Math.floor((now - t0 + DRAW / 2 - STEP / 2) / STEP);
+    if (slot !== last && slot >= 0) { last = slot; beat(((slot % BEATS) + BEATS) % BEATS); }
   }
-  new MutationObserver(function () { if (sflt.classList.contains('shine')) pulse(); }).observe(sflt, { attributes: true, attributeFilter: ['class'] });
-  if (sflt.classList.contains('shine')) setTimeout(pulse, 60);   // the first line's shine fires before this script runs
+  function go() { start(); requestAnimationFrame(tick); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(go, 300); }); else setTimeout(go, 300);
+  var rw = 0; window.addEventListener('resize', function () { if (window.innerWidth !== rw) { rw = window.innerWidth; setTimeout(start, 200); } });
 })();
