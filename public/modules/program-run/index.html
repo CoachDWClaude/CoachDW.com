@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program run-through</title>
+<meta name="claude:search" content="A reusable run-through of a strength program session: the exercise is the heading, numbered sets run down the left, and tapping a set opens what to do on it. Phase buttons across the top switch between versions of the program. Black, white and red, in a typewriter font.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--ink:#fff;--mute:#b9b9b9;--red:#cc0000;--line:#3a3a3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Special Elite','Courier New',monospace;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:22px 16px 40px}
+h1{font-weight:400;font-size:clamp(30px,6vw,48px);line-height:1.05;color:var(--red);margin:0 0 4px}
+.lead{color:#cfcfcf;margin:0 0 18px;font-size:clamp(16px,2.4vw,20px)}
+.note{font-size:13px;color:var(--mute);margin:18px 0 0;text-align:center}
+</style>
+<div class="wrap">
+  <h1>Strength For Life</h1>
+  <p class="lead">The program, set by set</p>
+  <div id="run"></div>
+  <p class="note">Draft wording, built from your own rules. Phases 3 and 4 need your say-so.</p>
+</div>
+
+<style>
+/* ---------- SFLRun module (self-contained; copy this <style> and the script below) ---------- */
+.sfr{--accent:#cc0000;--ink:#fff;--mute:#b9b9b9;--track:#333;--face:#141414;font-family:'Special Elite','Courier New',monospace;color:var(--ink)}
+.sfr .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin:0 0 20px}
+.sfr .tabs button{font:inherit;font-size:clamp(14px,3.6vw,17px);min-height:46px;padding:0 6px;border-radius:999px;border:1px solid #3a3a3a;background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.sfr .tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent)}
+.sfr button:focus-visible,.sfr select:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.sfr .ex{display:flex;align-items:center;gap:10px;border-top:1px solid var(--accent);padding-top:16px;margin-bottom:4px}
+.sfr .ex h3{font-weight:400;font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0;flex:1}
+.sfr .ex select{font:inherit;font-size:clamp(26px,6vw,40px);line-height:1.1;min-height:48px;width:100%;background:transparent;color:var(--ink);border:0;border-bottom:1px dashed #555;border-radius:0;padding:0 1.2em 2px 0;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#cc0000 50%),linear-gradient(-45deg,transparent 50%,#cc0000 50%);background-position:calc(100% - 14px) 55%,calc(100% - 5px) 55%;background-size:9px 9px;background-repeat:no-repeat;cursor:pointer}
+.sfr .ex select option{background:#141414;font-size:16px}
+.sfr .pnote{color:var(--mute);font-size:15px;margin:0 0 18px}
+.sfr ol{list-style:none;margin:0;padding:0;position:relative}
+.sfr ol::before,.sfr ol .prog{content:'';position:absolute;left:calc(var(--nd)/2 - 1px);top:calc(var(--nd)/2);width:2px;background:var(--track)}
+.sfr ol::before{height:var(--th,0)}
+.sfr ol .prog{background:var(--accent);height:var(--ph,0);transition:height .5s ease}
+.sfr{--nd:clamp(46px,12vw,58px)}
+.sfr li{position:relative;display:grid;grid-template-columns:var(--nd) minmax(0,1fr);gap:14px;padding-bottom:18px}
+.sfr li:last-child{padding-bottom:0}
+.sfr .node{width:var(--nd);height:var(--nd);border-radius:50%;border:2px solid #fff;background:var(--face);color:#fff;font:inherit;font-size:clamp(20px,5vw,26px);line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;position:relative;z-index:1;transition:background .25s,border-color .25s,transform .25s}
+.sfr .node.seen{border-color:var(--accent)}
+.sfr li.on .node{background:var(--accent);border-color:var(--accent);transform:scale(1.08)}
+.sfr .hd{all:unset;cursor:pointer;display:block;padding-top:calc(var(--nd)/2 - 1.1em)}
+.sfr .hd b{display:block;font-weight:400;font-size:clamp(18px,4.6vw,24px);line-height:1.15}
+.sfr li.on .hd b{color:#fff}
+.sfr .hd span{display:block;color:var(--mute);font-size:clamp(15px,3.8vw,18px);line-height:1.3;margin-top:2px}
+.sfr li.on .hd span{color:#ff6b6b}
+.sfr .ds{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.sfr li.on .ds{grid-template-rows:1fr}
+.sfr .ds>div{overflow:hidden}
+.sfr .ds p{margin:10px 0 0;color:#ddd;font-size:16px;line-height:1.5}
+.sfr .br{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.sfr .br li{display:block;padding:10px 12px;border-left:3px solid var(--accent);background:#151515;border-radius:0 8px 8px 0;font-size:15px;line-height:1.4}
+.sfr .br li i{font-style:normal;color:#ff6b6b;display:block;font-size:13px}
+.sfr .rule{margin-top:18px;padding:14px 16px;border:1px solid var(--accent);border-radius:12px;font-size:16px;line-height:1.45}
+.sfr .rule b{color:var(--accent);font-weight:400;display:block;margin-bottom:4px}
+.sfr .panel{animation:sfrIn .35s ease both}
+@keyframes sfrIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* ---------- end SFLRun styles ---------- */
+</style>
+
+<script>
+/* SFLRun: a program run-through. Phase tabs across the top, the exercise as the heading, numbered sets down the left.
+   SFLRun.mount(el, { exercises:[...names], phases:[{ name, note, rule, sets:[{ label, detail, desc, branches:[{ when, what }] }] }], phase:0 })
+   -> { phase(i), exercise(name) } */
+window.SFLRun = (function () {
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function mount(el, o) {
+    var P = o.phases || [], ph = o.phase || 0, ex = (o.exercises || [''])[0], cur = 0, seen = {};
+    el.classList.add('sfr');
+    function draw(animate) {
+      var p = P[ph] || { sets: [] };
+      el.innerHTML =
+        '<div class="tabs" role="tablist">' + P.map(function (q, i) { return '<button type="button" role="tab" aria-selected="' + (i === ph) + '" data-p="' + i + '">' + esc(q.name) + '</button>'; }).join('') + '</div>' +
+        '<div class="panel" role="tabpanel">' +
+        '<div class="ex">' + ((o.exercises || []).length > 1 ? '<select aria-label="Exercise">' + o.exercises.map(function (n) { return '<option' + (n === ex ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>' : '<h3>' + esc(ex) + '</h3>') + '</div>' +
+        (p.note ? '<p class="pnote">' + esc(p.note) + '</p>' : '') +
+        '<ol><span class="prog" aria-hidden="true"></span>' + p.sets.map(function (s, i) {
+          return '<li class="' + (i === cur ? 'on' : '') + '"><button type="button" class="node' + (seen[i] && i !== cur ? ' seen' : '') + '" data-i="' + i + '" aria-expanded="' + (i === cur) + '" aria-label="Set ' + (i + 1) + '">' + (i + 1) + '</button>' +
+            '<div><button type="button" class="hd" data-i="' + i + '"><b>Set ' + (i + 1) + ' - ' + esc(s.label) + '</b><span>' + esc(s.detail) + '</span></button>' +
+            '<div class="ds"><div>' + (s.desc ? '<p>' + esc(s.desc) + '</p>' : '') +
+            (s.branches ? '<ul class="br">' + s.branches.map(function (b) { return '<li><i>' + esc(b.when) + '</i>' + esc(b.what) + '</li>'; }).join('') + '</ul>' : '') +
+            '</div></div></div></li>';
+        }).join('') + '</ol>' +
+        (p.rule ? '<div class="rule"><b>Progression</b>' + esc(p.rule) + '</div>' : '') +
+        '</div>';
+      if (!animate) el.querySelector('.panel').style.animation = 'none';
+      prog();
+    }
+    function prog() {   // grey line joins set 1 to the last set; red line runs from set 1 down to the open set
+      var ol = el.querySelector('ol'), on = el.querySelector('ol > li.on .node'), first = el.querySelector('ol > li .node'), ns = el.querySelectorAll('ol > li .node'), last = ns[ns.length - 1];
+      if (!ol || !on || !first) return;
+      ol.style.setProperty('--th', (last.getBoundingClientRect().top - first.getBoundingClientRect().top) + 'px');
+      ol.style.setProperty('--ph', (on.getBoundingClientRect().top - first.getBoundingClientRect().top) + 'px');
+    }
+    function open(i) {
+      seen[cur] = true; cur = i;
+      el.querySelectorAll('ol > li').forEach(function (li, k) {
+        li.classList.toggle('on', k === cur);
+        var n = li.querySelector('.node'); n.setAttribute('aria-expanded', k === cur); n.classList.toggle('seen', !!seen[k] && k !== cur);
+      });
+      setTimeout(prog, 360); prog();
+    }
+    el.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-p],[data-i]'); if (!t || !el.contains(t)) return;
+      if (t.dataset.p != null) { ph = +t.dataset.p; cur = 0; seen = {}; draw(true); el.querySelector('[data-p="' + ph + '"]').focus(); }
+      else open(+t.dataset.i);
+    });
+    el.addEventListener('change', function (e) { if (e.target.tagName === 'SELECT') { ex = e.target.value; } });
+    el.addEventListener('keydown', function (e) {
+      if (e.target.getAttribute('role') === 'tab' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        e.preventDefault(); ph = (ph + (e.key === 'ArrowRight' ? 1 : -1) + P.length) % P.length; cur = 0; seen = {}; draw(true); el.querySelector('[data-p="' + ph + '"]').focus();
+      }
+    });
+    window.addEventListener('resize', prog);
+    draw(false);
+    return { phase: function (i) { ph = i; cur = 0; seen = {}; draw(true); }, exercise: function (n) { ex = n; draw(false); } };
+  }
+  return { mount: mount };
+})();
+</script>
+
+<script>
+{
+  const warm = { label: 'Warm up', detail: '@ 50% x 10-12 reps', desc: 'Focus on full range, keep it moving, nice and smooth.' };
+  const primer = { label: 'Primer', detail: '@ 75% x 8-10 reps', desc: 'Time to lock in form and tempo. Control the negative, feel the stretch, then drive it up. Pull it in hard and squeeze on pull days.' };
+  const top = { label: 'AMRAP', detail: '@ 7RM', desc: 'Your top set at your 7 rep max. As many reps as you can to strict technical failure: the moment form breaks, the set is done. This set decides next session’s weight.' };
+  SFLRun.mount(document.getElementById('run'), {
+    exercises: ['Squat', 'Overhead press', 'Chest press', 'Dips', 'Hinge', 'Vertical pull', 'Horizontal row', 'Upright row'],
+    phases: [
+      { name: 'Phase 1', note: 'Beginner or reset. One top set.',
+        sets: [warm, primer, top],
+        rule: 'Hit 7 or more on set 3 and the weight goes up about 5% next session. Under 7, stay at the same weight and go again.' },
+      { name: 'Phase 2', note: 'Intermediate. Set 3 decides set 4.',
+        sets: [warm, primer, top,
+          { label: 'Depends on set 3', detail: '@ 7RM x 7, or 75% AMRAP', desc: 'Set 3 tells you what set 4 is.',
+            branches: [
+              { when: 'Set 3 hit 7', what: 'Go again at the same weight and stop at 7. Don’t AMRAP it, even with more in the tank. Save it.' },
+              { when: 'Set 3 got 6 or fewer', what: 'Drop back to 75% and do as many reps as you can.' }
+            ] }],
+        rule: 'Two 7s at the same weight and it goes up 5% next session.' },
+      { name: 'Phase 3', note: 'Intermediate plus. Draft from your protocol article (Phase 2+).',
+        sets: [warm, primer, top,
+          { label: 'Depends on set 3', detail: '@ 7RM x 7, or 75% AMRAP', desc: 'Same as Phase 2.',
+            branches: [
+              { when: 'Set 3 hit 7', what: 'Go again at the same weight and stop at 7.' },
+              { when: 'Set 3 got 6 or fewer', what: 'Drop back to 75% and do as many reps as you can.' }
+            ] },
+          { label: 'Back-off', detail: '@ 50% AMRAP', desc: 'Only if set 4 still fell short of 7 on the second heavy set. Drop to 50% and do as many reps as you can.' }],
+        rule: 'Two 7s at the same weight and it goes up 5% next session.' },
+      { name: 'Phase 4', note: 'Advanced. Fully individualised. Draft from your protocol article (Phase 3).',
+        sets: [warm, primer, top,
+          { label: 'Coach’s choice', detail: 'Set to you', desc: 'Built around you by Danny: cluster sets, rest-pause, mechanical drop sets, lengthened partials, eccentric emphasis, specialisation blocks or fatigue management. The goal is not more complexity. It is more precision.' }],
+        rule: 'Your coach sets the progression from your data, block by block.' }
+    ]
+  });
+}
+</script>
+</body>
+</html>
