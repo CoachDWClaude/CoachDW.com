@@ -51,6 +51,7 @@ h1,h2,h3,p{margin:0}
 .btn{font-family:var(--display);font-weight:400;font-size:18px;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:14px 16px;width:100%;cursor:pointer;border-radius:var(--r)}
 .btn.red{background:var(--red);border-color:var(--red)}
 .btn.ghost{background:var(--paper);color:var(--ink)}
+.proglink{display:block;text-align:center;color:var(--red);font-style:italic;font-size:16px;text-decoration:none;padding:12px 0;margin:-4px 0 8px}
 .btn.small{font-size:16px;padding:8px 12px;width:auto}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:400;letter-spacing:.06em;text-transform:uppercase}
@@ -361,7 +362,8 @@ function nextLoad(ex, reps, S) {
 const kg = n => String(Math.round(n * 100) / 100);
 
 /* ---------- state ---------- */
-const APP_NAME = 'SFL App - Demo', APP_VERSION = 'v1.3';   // release channel and version
+const APP_NAME = 'SFL App - Demo', APP_VERSION = 'v1.3';
+const PROGRAM_URL = 'https://coachdw.com/program/';   // the full program guide: everything the app doesn't need to say   // release channel and version
 const KEY = 'sfl-demo-v2';   // v2: fresh start with example history
 const DEMO = true;            // demo-only shortcuts: skip health check, skip safety checks, no retest card
 const QUOTES = ['1% better every day', 'Just one more rep', 'Fail on seven. Come back stronger.', 'Strict reps or no reps'];
@@ -561,7 +563,8 @@ function home() {
   ${todays().map(x => { const n = w => x.bw ? bwt(w - BWKG).replace(/\s+/g, '') : String(Math.round(w * 100) / 100); return `<tr><td>${esc(x.mv)}<small>${esc(x.nm)}</small></td>${test ? '<td>&ndash;</td><td>&ndash;</td><td class="top">Test<small>today</small></td>' : `<td>${n(warm(x, .5))}</td><td>${n(warm(x, .75))}</td><td class="top">${n(work(x))}<small>${x.r711 ? 'chase 11' : 'chase ' + D.S.trigger}</small></td>`}</tr>`; }).join('')}
   </tbody></table>
   <button class="btn red fitbtn" id="start"><span class="fbt">Let's get you checked in&hellip;</span></button>
-  <p class="note" style="margin-top:-12px;font-size:12px">Weights in kg. BW = bodyweight.</p>
+  <p class="note" style="margin-top:-12px;font-size:12px">Weights in kg. BW = 90% of bodyweight.</p>
+  <a class="proglink" href="${PROGRAM_URL}" target="_blank" rel="noopener">Not sure? Read the program &rarr;</a>
   ${DEMO ? '' : stCard(false)}
   ${joinBtn()}
   <p class="note" style="text-align:center;color:var(--mute)">${APP_NAME} &middot; ${APP_VERSION}</p>
@@ -924,6 +927,7 @@ function coach() {
       <p class="note">In Spotify: Share, Copy link, paste it here. Members see these on the check-in screen.</p></div>
     <p class="note">Health check and house rules: ${D.agreed ? 'agreed ' + new Date(D.agreed.at).toLocaleDateString('en-GB') : 'not done'}.</p>
     <p class="note">PB share cards: ${(D.tribe || {}).pb === false ? 'off' : 'on'}. Tribe: ${(D.tribe || {}).joined ? 'joined' : 'not joined yet'}.</p>
+    <a class="btn ghost" href="${PROGRAM_URL}" target="_blank" rel="noopener">Read the program</a>
     <button class="btn ghost" id="tribe-open">Join the tribe &amp; PB cards</button>
     <button class="btn ghost" id="hair-toggle">Squat hair-up reminder: ${D.hair !== false ? 'on' : 'off'}</button>
     <button class="btn ghost" id="redo-parq">Redo health check</button>
