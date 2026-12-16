@@ -26,7 +26,7 @@ h1{font-weight:400;font-size:clamp(30px,6vw,48px);line-height:1.05;color:var(--r
   <h1>Strength For Life</h1>
   <p class="lead">The program, set by set</p>
   <div id="run"></div>
-  <p class="note">Draft wording, built from your own rules. Phases 3 and 4 need your say-so.</p>
+  <p class="note">Draft wording, built from your own rules.</p>
 </div>
 
 <style>
@@ -136,32 +136,34 @@ window.SFLRun = (function () {
   const warm = { label: 'Warm up', detail: '@ 50% x 10-12 reps', desc: 'Focus on full range, keep it moving, nice and smooth.' };
   const primer = { label: 'Primer', detail: '@ 75% x 8-10 reps', desc: 'Time to lock in form and tempo. Control the negative, feel the stretch, then drive it up. Pull it in hard and squeeze on pull days.' };
   const top = { label: 'AMRAP', detail: '@ 7RM', desc: 'Your top set at your 7 rep max. As many reps as you can to strict technical failure: the moment form breaks, the set is done. This set decides next session’s weight.' };
+  const top7 = { label: 'Top set', detail: '@ 7RM, stop at 7', desc: 'Your top set at your 7 rep max. Get 7 and stop there, even with more in the tank: save it for the next set. If 7 isn’t there, take it to strict technical failure.' };
+  const second = { label: 'Second top set', detail: 'Same weight again after rest, or 75% AMRAP', desc: 'Set 3 decides set 4.',
+    branches: [
+      { when: 'Set 3 hit 7', what: 'Rest, then go again at the same weight. Stop at 7.' },
+      { when: 'Set 3 got 6 or fewer', what: 'Drop back to 75% and do as many reps as you can.' }
+    ] };
+  const iso = { label: 'Isolation', detail: 'For the body part you want to bring up', desc: 'One isolation exercise per body part, a maximum of 2 per session. Ask Coach!' };
   SFLRun.mount(document.getElementById('run'), {
     exercises: ['Squat', 'Overhead press', 'Chest press', 'Dips', 'Hinge', 'Vertical pull', 'Horizontal row', 'Upright row'],
     phases: [
-      { name: 'Phase 1', note: 'Beginner or reset. One top set.',
+      { name: 'Phase 1', note: 'One top set.',
         sets: [warm, primer, top],
         rule: 'Hit 7 or more on set 3 and the weight goes up about 5% next session. Under 7, stay at the same weight and go again.' },
-      { name: 'Phase 2', note: 'Intermediate. Set 3 decides set 4.',
-        sets: [warm, primer, top,
-          { label: 'Depends on set 3', detail: '@ 7RM x 7, or 75% AMRAP', desc: 'Set 3 tells you what set 4 is.',
+      { name: 'Phase 2', note: 'Adds a second top set or an isolation exercise, by the rules.',
+        sets: [warm, primer, top7,
+          { label: 'Top set or isolation', detail: 'One or the other', desc: 'Set 4 is either a second top set or an isolation exercise.',
             branches: [
-              { when: 'Set 3 hit 7', what: 'Go again at the same weight and stop at 7. Don’t AMRAP it, even with more in the tank. Save it.' },
-              { when: 'Set 3 got 6 or fewer', what: 'Drop back to 75% and do as many reps as you can.' }
+              { when: 'Second top set, if set 3 hit 7', what: 'Rest, then go again at the same weight. Stop at 7.' },
+              { when: 'Second top set, if set 3 got 6 or fewer', what: 'Drop back to 75% and do as many reps as you can.' },
+              { when: 'Or an isolation exercise', what: 'One per body part, a maximum of 2 per session. Ask Coach!' }
             ] }],
         rule: 'Two 7s at the same weight and it goes up 5% next session.' },
-      { name: 'Phase 3', note: 'Intermediate plus. Add an optional isolation exercise.',
-        sets: [warm, primer, top,
-          { label: 'Depends on set 3', detail: '@ 7RM x 7, or 75% AMRAP', desc: 'Same as Phase 2.',
-            branches: [
-              { when: 'Set 3 hit 7', what: 'Go again at the same weight and stop at 7.' },
-              { when: 'Set 3 got 6 or fewer', what: 'Drop back to 75% and do as many reps as you can.' }
-            ] },
-          { label: 'Isolation (optional)', detail: 'In place of the back-off set', desc: 'An isolation exercise for the body part you want to bring up, in place of a back-off set. One per body part, a maximum of 2 per session. Ask Coach!' }],
+      { name: 'Phase 3', note: 'Adds both: a second top set and an isolation exercise.',
+        sets: [warm, primer, top7, second, iso],
         rule: 'Two 7s at the same weight and it goes up 5% next session.' },
-      { name: 'Phase 4', note: 'Advanced. Fully individualised. Draft from your protocol article (Phase 3).',
-        sets: [warm, primer, top,
-          { label: 'Coach’s choice', detail: 'Set to you', desc: 'Built around you by Danny: cluster sets, rest-pause, mechanical drop sets, lengthened partials, eccentric emphasis, specialisation blocks or fatigue management. The goal is not more complexity. It is more precision.' }],
+      { name: 'Phase 4', note: 'Review and create your program.',
+        sets: [warm, primer, top7,
+          { label: 'Your program', detail: 'Built from your data', desc: 'We review your blocks together, see what has made your progress faster or slower, and create your program from there. Ask Coach!' }],
         rule: 'Your coach sets the progression from your data, block by block.' }
     ]
   });
