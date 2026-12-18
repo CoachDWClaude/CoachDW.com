@@ -1,6 +1,7 @@
 # Page order. One file per line, top to bottom. "BREAK" = Join the tribe button on black.
 sections/01-header.html
 sections/02-hero.html
+sections/03b-how-we-work.html
 sections/03-triple-whammy.html
 BREAK
 sections/04-join-the-tribe.html

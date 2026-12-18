@@ -60,6 +60,99 @@
   <div class="jwrap"><span class="pt" aria-hidden="true">👉</span><a class="join" href="https://www.skool.com/strengthforlife-5963" target="_blank" rel="noopener"><span class="jt">Join the Tribe <b>FREE</b> on <img src="/images/skool.svg" alt="Skool"></span></a></div>
 </section>
 
+<!-- HOW WE WORK: steps on a dial. Tap a number and the dial turns it to the top, with its words in the middle. Steps are in the STEPS list in the script below. -->
+<section id="how" class="hw" style="background: #0b0b0b; color: #ffffff">
+<style>
+.hw{overflow-x:clip}
+.hw .in{max-width:1200px;margin:0 auto;padding:26px 16px 56px;display:flex;flex-direction:column;gap:22px;align-items:center}
+.hw .hd{align-self:stretch;display:flex;flex-direction:column;gap:4px}
+.hw h2{margin:0;line-height:1.1;font-weight:400;color:#ff3b3b;font-size:clamp(28px,5.6vw,70px);-webkit-text-stroke:.025em currentColor}
+.hw .hd p{margin:0;font-size:clamp(19px,2.2vw,26px);color:#cfcfcf}
+.hw .dial{position:relative;width:min(92vw,560px);aspect-ratio:1;container-type:inline-size;touch-action:pan-y}
+.hw .ring{position:absolute;inset:0;transition:transform .9s cubic-bezier(.65,0,.35,1)}
+.hw .ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hw .ring .trk{fill:none;stroke:#5c1a17;stroke-width:.4;stroke-dasharray:1.2 1.6}
+.hw .ring .tick{stroke:#3a3a3a;stroke-width:.5}
+.hw .mark{position:absolute;left:50%;top:0;transform:translate(-50%,-14%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:12px solid #cc0000;z-index:3}
+.hw .node{position:absolute;width:clamp(46px,12cqw,66px);aspect-ratio:1;margin:calc(clamp(46px,12cqw,66px) / -2) 0 0 calc(clamp(46px,12cqw,66px) / -2);border-radius:50%;border:2px solid #fff;background:#0b0b0b;color:#fff;font:inherit;font-size:clamp(20px,5.4cqw,28px);line-height:1;cursor:pointer;padding:0;display:grid;place-items:center;transition:background .3s,border-color .3s,transform .9s cubic-bezier(.65,0,.35,1);z-index:2}
+.hw .node::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid #cc0000;opacity:0;transform:scale(.7);transition:opacity .3s,transform .3s}
+.hw .node.act{background:#cc0000;border-color:#cc0000}
+.hw .node.act::before{opacity:1;transform:none;animation:hwPing 1.6s infinite}
+.hw .node:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.hw .node b{position:absolute;top:calc(100% + .4em);left:50%;transform:translateX(-50%);font-weight:400;font-size:clamp(12px,3.2cqw,16px);color:#9a9a9a;white-space:nowrap;transition:color .3s}
+.hw .node.act b{color:#fff}
+@keyframes hwPing{to{transform:scale(1.35);opacity:0}}
+.hw .core{position:absolute;inset:23%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6%;background:radial-gradient(#1c0606,#0b0b0b 72%);border:1px solid #5c1a17;overflow:hidden}
+.hw .core .n{color:#cc0000;font-size:clamp(14px,3.6cqw,18px)}
+.hw .core h3{margin:.1em 0 .25em;font-weight:400;color:#ff3b3b;font-size:clamp(22px,7cqw,40px);line-height:1.05}
+.hw .core p{margin:0;font-size:clamp(13px,3.3cqw,17px);line-height:1.4;color:#ddd;max-width:24ch}
+.hw .core .tx{animation:hwIn .6s ease both}
+@keyframes hwIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.hw .note{margin:0;font-size:13px;color:#8a8a8a}
+@media (prefers-reduced-motion:reduce){.hw .ring,.hw .node,.hw .core .tx{transition:none!important;animation:none!important}.hw .node.act::before{animation:none}}
+</style>
+<div class="in">
+  <div class="hd">
+    <h2>How we work</h2>
+    <p>Tap a number to turn the dial.</p>
+  </div>
+  <div class="dial" id="hwDial">
+    <span class="mark" aria-hidden="true"></span>
+    <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="40"/></svg></div>
+    <div class="core" aria-live="polite"><div class="tx"><span class="n"></span><h3></h3><p></p></div></div>
+  </div>
+  <p class="note">Placeholder steps until the real content is in.</p>
+</div>
+<script>
+(function () {
+  var STEPS = [   // [title, description] - swap in the real steps; any number from 3 to 8 works
+    ['Step one', 'A short description of this step goes here.'],
+    ['Step two', 'A short description of this step goes here.'],
+    ['Step three', 'A short description of this step goes here.'],
+    ['Step four', 'A short description of this step goes here.'],
+    ['Step five', 'A short description of this step goes here.']
+  ];
+  var dial = document.getElementById('hwDial'); if (!dial) return;
+  var ring = dial.querySelector('.ring'), core = dial.querySelector('.core'), N = STEPS.length, R = 40, cur = 0, turn = 0, auto = true, timer;
+  var svg = ring.querySelector('svg');
+  var nodes = STEPS.map(function (s, i) {
+    var a = i / N * 2 * Math.PI - Math.PI / 2, x = 50 + R * Math.cos(a), y = 50 + R * Math.sin(a);
+    var t = document.createElementNS('http://www.w3.org/2000/svg', 'line');   // small ticks between steps on the ring
+    var a2 = a + Math.PI / N; t.setAttribute('class', 'tick');
+    t.setAttribute('x1', 50 + (R - 2) * Math.cos(a2)); t.setAttribute('y1', 50 + (R - 2) * Math.sin(a2));
+    t.setAttribute('x2', 50 + (R + 2) * Math.cos(a2)); t.setAttribute('y2', 50 + (R + 2) * Math.sin(a2)); svg.appendChild(t);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'node';
+    b.style.left = x.toFixed(3) + '%'; b.style.top = y.toFixed(3) + '%';
+    b.innerHTML = (i + 1) + '<b></b>'; b.querySelector('b').textContent = s[0];
+    b.setAttribute('aria-label', 'Step ' + (i + 1) + ': ' + s[0]);
+    b.addEventListener('click', function () { stop(); show(i); });
+    ring.appendChild(b); return b;
+  });
+  function show(i) {
+    // turn the shortest way round so the chosen step lands at the top
+    var step = ((i - cur) % N + N) % N; if (step > N / 2) step -= N;
+    turn += step * 360 / N; cur = i;
+    ring.style.transform = 'rotate(' + (-turn) + 'deg)';
+    nodes.forEach(function (n, j) { n.classList.toggle('act', j === i); n.style.transform = 'rotate(' + turn + 'deg)'; });   // numbers stay upright
+    var tx = core.querySelector('.tx'), nt = tx.cloneNode(true);
+    nt.querySelector('.n').textContent = 'Step ' + (i + 1) + ' of ' + N;
+    nt.querySelector('h3').textContent = STEPS[i][0]; nt.querySelector('p').textContent = STEPS[i][1];
+    tx.replaceWith(nt);
+  }
+  function stop() { auto = false; clearInterval(timer); }
+  dial.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); stop(); show((cur + 1) % N); nodes[cur].focus(); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); stop(); show((cur - 1 + N) % N); nodes[cur].focus(); }
+  });
+  var sx = 0;   // swipe the middle to turn the dial
+  core.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  core.addEventListener('touchend', function (e) { var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) { stop(); show((cur + (dx < 0 ? 1 : -1) + N) % N); } }, { passive: true });
+  show(0);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(function () { if (auto) show((cur + 1) % N); }, 4000);
+})();
+</script>
+</section>
+
 <!-- TRIPLE THREAT -->
 <section id="triple" style="background: #f4f0e5; color: #111111">
 <div style="max-width: 1200px; margin: 0 auto; padding: 26px 16px 56px; display: flex; flex-direction: column; gap: 22px">
