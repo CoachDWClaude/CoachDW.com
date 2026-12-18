@@ -514,10 +514,11 @@ window.SFLRun = (function () {
       ? '<div class="it' + (i === 0 ? ' on' : '') + '" style="--i:' + i + '"><button type="button" class="n" aria-expanded="' + (i === 0) + '" aria-label="' + esc(x.t) + '">' + (i + 1) + '</button><div><button type="button" class="t" tabindex="-1">' + esc(x.t) + '<i aria-hidden="true"></i></button><div class="dw"><div><span class="d">' + esc(x.d) + '</span></div></div></div></div>'
       : '<div class="it plain" style="--i:' + i + '"><span class="n">' + (i + 1) + '</span><div><span class="t">' + esc(x.t) + '</span></div></div>').join('');
   });
-  /* tap a number (or its title) to open or close it */
+  /* tap a number (or its title) to open it; the one that was open in that list closes */
   document.addEventListener('click', e => {
     const b = e.target.closest('.vl .n, .vl .t'); if (!b || b.tagName !== 'BUTTON') return;
     const it = b.closest('.it'), on = !it.classList.contains('on');
+    it.closest('.vl').querySelectorAll('.it.on').forEach(o => { if (o !== it) { o.classList.remove('on'); const n = o.querySelector('.n'); if (n.tagName === 'BUTTON') n.setAttribute('aria-expanded', false); } });
     it.classList.toggle('on', on); it.querySelector('.n').setAttribute('aria-expanded', on);
   });
   /* numbers drop in one after another when a list scrolls into view */
