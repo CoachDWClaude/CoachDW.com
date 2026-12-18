@@ -5,5 +5,12 @@
   "compatibility_date": "2026-10-01",
   "assets": {
     "directory": "./public"
+  },
+  // Test site: staging.coachdw.com, built from the staging branch by its own Worker.
+  // That Worker's deploy command is: npx wrangler deploy --env staging
+  "env": {
+    "staging": {
+      "name": "coachdw-staging"
+    }
   }
 }
